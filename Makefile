@@ -38,6 +38,11 @@ VFLAGS = --binary --timing --trace --assert -Wall \
 
 .PHONY: all build test assemble clean
 
+PRED ?= dynamic
+ifeq ($(PRED),static)
+VFLAGS += -DSTATIC_PRED
+endif
+
 all: test
 
 build: $(SIM_BIN)

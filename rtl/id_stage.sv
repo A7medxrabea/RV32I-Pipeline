@@ -182,6 +182,16 @@ module id_stage import rv32i_pkg::*; (
         end
       end
 
+      7'b1100011: begin               // this opcode means "branch"
+        imm                = imm_b;   // use the branch-style constant
+        ctrl.is_branch     = 1'b1;    // mark it as a branch
+        ctrl.branch_funct3 = funct3;  // which branch? (beq, bne, ...)
+        ctrl.opa_sel       = OP_A_PC; // so that target = PC + imm
+        ctrl.opb_sel       = OP_B_IMM;
+        ctrl.alu_op        = ALU_ADD;
+        // reg_write, mem_read, mem_write stay 0, since a branch writes nothing
+      end
+
       default: begin
         // Phase 2: Add 7'b1100011 (Branches: BEQ/BNE/BLT/BGE/BLTU/BGEU)
         // using imm_b, ctrl.is_branch = 1'b1, and ctrl.branch_funct3 = funct3.

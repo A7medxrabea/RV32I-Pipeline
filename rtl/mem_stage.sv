@@ -6,6 +6,7 @@ module mem_stage import rv32i_pkg::*; (
     input  logic        clk,
     input  logic        valid,
     input  ctrl_t       ctrl,
+    input  logic        kill,
     input  logic [31:0] alu_result,   // Byte address
     input  logic [31:0] store_data,
     output logic [31:0] mem_rdata
@@ -15,7 +16,7 @@ module mem_stage import rv32i_pkg::*; (
       .clk        (clk),
       .addr       (alu_result),
       .wdata      (store_data),
-      .we         (valid && ctrl.mem_write),
+      .we         (valid && ctrl.mem_write && !kill), // was: valid && ctrl.mem_write
       .size       (ctrl.mem_size),
       .is_unsigned(ctrl.mem_unsigned),
       .rdata      (mem_rdata)

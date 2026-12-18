@@ -4,6 +4,8 @@
 module if_stage (
     input  logic        clk,
     input  logic        rst_n,
+    input logic        pred_taken,
+    input logic [31:0] pred_target, 
     input  logic        stall,          // Hold PC (from hazard_unit)
     input  logic        pc_sel_jump,    // 1 = redirect PC (from EX)
     input  logic [31:0] pc_jump_target,
@@ -19,10 +21,9 @@ module if_stage (
       .rdata(instr)
   );
 
-  always_comb begin
-    if (pc_sel_jump) pc_d = pc_jump_target;
-    else             pc_d = pc_q + 32'd4;
-  end
+  always_comb pc_d = pc_sel_jump ? pc_jump_target
+                 : (pred_taken ? pred_target : (pc_q + 32'd4));
+  
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n)           pc_q <= 32'd0;

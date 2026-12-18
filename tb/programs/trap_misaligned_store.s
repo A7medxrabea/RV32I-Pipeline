@@ -1,0 +1,67 @@
+addi x1, x0, 257
+addi x2, x0, 85
+nop
+nop
+nop
+sw x2, 0(x1)        # must NOT write memory
+addi x3, x0, 99     # must NOT run
+ebreak
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+handler:
+lw x5, 256(x0)   # reads back the area: must still be 0
+ebreak

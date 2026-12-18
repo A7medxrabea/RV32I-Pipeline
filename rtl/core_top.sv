@@ -15,13 +15,24 @@ module core_top import rv32i_pkg::*; (
   logic        stall_if, stall_id, bubble_ex;
   logic        jump_taken_ex;
   logic [31:0] jump_target_ex;
+  logic        mem_trap;      // "the instruction in MEM must trap"
+  logic        redirect_en;   // "change the PC now"
+  logic [31:0] redirect_pc;   // "...to this address"
+  logic        if_pred_taken;
+  logic [31:0] if_pred_target;
+  logic        ifid_pred_taken_q,  idex_pred_taken_q;
+  logic [31:0] ifid_pred_target_q, idex_pred_target_q;
+  logic        br_taken_ex;
+  logic [31:0] br_target_ex;
 
   if_stage if_stage_inst (
       .clk           (clk),
+      .pred_taken(if_pred_taken),
+      .pred_target(if_pred_target),
       .rst_n         (rst_n),
       .stall         (stall_if),
-      .pc_sel_jump   (jump_taken_ex),
-      .pc_jump_target(jump_target_ex),
+      .pc_sel_jump   (redirect_en),
+      .pc_jump_target(redirect_pc),
       .pc_out        (if_pc),
       .instr_out     (if_instr)
   );
@@ -33,16 +44,22 @@ module core_top import rv32i_pkg::*; (
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       ifid_valid_q <= 1'b0;
-      ifid_pc_q    <= 32'd0;
-      ifid_instr_q <= 32'h0000_0013; // NOP
-    end else if (jump_taken_ex) begin
-      ifid_valid_q <= 1'b0;
-      ifid_pc_q    <= 32'd0;
+      ifid_pc_q <= 32'd0; 
       ifid_instr_q <= 32'h0000_0013;
-    end else if (!stall_id) begin
-      ifid_valid_q <= 1'b1;
-      ifid_pc_q    <= if_pc;
+      ifid_pred_taken_q <= 1'b0; 
+      ifid_pred_target_q <= 32'd0;
+    end else if (redirect_en) begin                       // flush
+      ifid_valid_q <= 1'b0; 
+      ifid_pc_q <= 32'd0; 
+      ifid_instr_q <= 32'h0000_0013;
+      ifid_pred_taken_q <= 1'b0; 
+      ifid_pred_target_q <= 32'd0;
+    end else if (!stall_id) begin                         // normal: store the instruction
+      ifid_valid_q <= 1'b1; 
+      ifid_pc_q <= if_pc; 
       ifid_instr_q <= if_instr;
+      ifid_pred_taken_q <= if_pred_taken; 
+      ifid_pred_target_q <= if_pred_target;
     end
   end
 
@@ -87,7 +104,9 @@ module core_top import rv32i_pkg::*; (
       idex_rs1_addr_q <= 5'd0;
       idex_rs2_addr_q <= 5'd0;
       idex_rd_addr_q  <= 5'd0;
-    end else if (jump_taken_ex || bubble_ex) begin
+      idex_pred_taken_q <= 1'b0; 
+      idex_pred_target_q <= 32'd0;
+    end else if (redirect_en || bubble_ex) begin
       idex_valid_q    <= 1'b0;
       idex_ctrl_q     <= '0;
       idex_pc_q       <= 32'd0;
@@ -107,6 +126,8 @@ module core_top import rv32i_pkg::*; (
       idex_rs1_addr_q <= id_rs1_addr;
       idex_rs2_addr_q <= id_rs2_addr;
       idex_rd_addr_q  <= id_rd_addr;
+      idex_pred_taken_q <= ifid_pred_taken_q; 
+      idex_pred_target_q <= ifid_pred_target_q;
     end
   end
 
@@ -132,7 +153,21 @@ module core_top import rv32i_pkg::*; (
       .alu_result    (ex_alu_result),
       .store_data    (ex_store_data),
       .jump_target   (jump_target_ex),
-      .jump_taken    (jump_taken_ex)
+      .jump_taken    (jump_taken_ex),
+      .pred_taken(idex_pred_taken_q), 
+      .pred_target(idex_pred_target_q),   // the note comes in
+      .br_taken(br_taken_ex), 
+      .br_target(br_target_ex)                  // the real result goes out
+  );
+
+  branch_predictor bp_inst (
+    .clk(clk), .rst_n(rst_n),
+    .fetch_pc(if_pc),
+    .pred_taken(if_pred_taken), .pred_target(if_pred_target),
+    .update_en(idex_valid_q && idex_ctrl_q.is_branch && !mem_trap),  // a real branch finished in EX
+    .update_pc(idex_pc_q),
+    .update_taken(br_taken_ex),
+    .update_target(br_target_ex)
   );
 
   // ============== EX/MEM register ==============
@@ -141,7 +176,7 @@ module core_top import rv32i_pkg::*; (
   logic [4:0]  exmem_rd_addr_q;
 
   always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin
+    if (!rst_n || mem_trap) begin
       exmem_valid_q      <= 1'b0;
       exmem_ctrl_q       <= '0;
       exmem_alu_result_q <= 32'd0;
@@ -158,6 +193,25 @@ module core_top import rv32i_pkg::*; (
     end
   end
 
+  localparam logic [31:0] TRAP_VECTOR = 32'h0000_0100;  // must match --trap-vector 0x100
+
+  logic mem_misaligned;
+  always_comb begin
+    mem_misaligned = 1'b0;
+    if (exmem_ctrl_q.mem_read || exmem_ctrl_q.mem_write) begin
+      unique case (exmem_ctrl_q.mem_size)
+        2'b01:   mem_misaligned = exmem_alu_result_q[0];     // halfword must be even
+        2'b10:   mem_misaligned = |exmem_alu_result_q[1:0];  // word must be multiple of 4
+        default: mem_misaligned = 1'b0;                      // bytes are always fine
+      endcase
+    end
+  end
+
+  assign mem_trap    = exmem_valid_q &&
+                      (exmem_ctrl_q.is_ecall || exmem_ctrl_q.illegal || mem_misaligned);
+  assign redirect_en = jump_taken_ex | mem_trap;
+  assign redirect_pc = mem_trap ? TRAP_VECTOR : jump_target_ex;  // the older instruction wins
+  
   // ================= MEM =================
   logic [31:0] mem_rdata;
 
@@ -167,7 +221,8 @@ module core_top import rv32i_pkg::*; (
       .ctrl      (exmem_ctrl_q),
       .alu_result(exmem_alu_result_q),
       .store_data(exmem_store_data_q),
-      .mem_rdata (mem_rdata)
+      .mem_rdata (mem_rdata),
+      .kill(mem_trap)
   );
 
   // ============== MEM/WB register ==============
@@ -178,7 +233,7 @@ module core_top import rv32i_pkg::*; (
   logic [4:0]  memwb_rd_addr_q;
 
   always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin
+    if (!rst_n || mem_trap) begin
       memwb_valid_q       <= 1'b0;
       memwb_ctrl_q        <= '0;
       memwb_alu_result_q  <= 32'd0;

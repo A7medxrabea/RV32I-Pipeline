@@ -28,6 +28,11 @@ module tb_core;
   int     max_cycles;
   int     cycle_count = 0;
 
+  // statistics counters (declared before they are used)
+  int unsigned n_retired  = 0;
+  int unsigned n_branches = 0;
+  int unsigned n_miss     = 0;
+
   initial begin
     if (!$value$plusargs("PROGRAM=%s", program_hex))
       program_hex = "tb/programs/sample_hazards.hex";
@@ -69,6 +74,9 @@ module tb_core;
         $fclose(trace_fd);
         $display("tb_core: EBREAK retired at PC=0x%08h after %0d cycles (%s)",
                  retire_pc, cycle_count, program_hex);
+        $display("STATS cycles=%0d retired=%0d branches=%0d mispredicts=%0d CPI=%f",
+                 cycle_count, n_retired, n_branches, n_miss,
+                 real'(cycle_count) / real'(n_retired));
         $finish;
       end else if (dut.memwb_ctrl_q.reg_write && (dut.memwb_rd_addr_q != 5'd0)) begin
         $fdisplay(trace_fd, "%08h R %0d %08h",
@@ -77,6 +85,17 @@ module tb_core;
         $fdisplay(trace_fd, "%08h M %08h %08h %0d",
                   retire_pc, dut.memwb_store_addr_q, dut.memwb_store_data_q,
                   dut.memwb_ctrl_q.mem_size);
+      end
+    end
+  end
+
+  // count retired instructions, branches, and mispredictions
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (rst_n) begin
+      if (dut.memwb_valid_q) n_retired <= n_retired + 1;
+      if (dut.idex_valid_q && dut.idex_ctrl_q.is_branch && !dut.mem_trap) begin
+        n_branches <= n_branches + 1;
+        if (dut.jump_taken_ex) n_miss <= n_miss + 1;  // for a branch this means "guessed wrong"
       end
     end
   end
