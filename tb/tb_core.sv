@@ -1,13 +1,5 @@
 // ============================================================
 // tb_core.sv — Verilator 5+ self-checking testbench harness.
-//
-// Loads a .hex program into instruction memory, dumps waveforms
-// to dump.vcd, writes retirement traces to retire_log.txt, and
-// halts cleanly when EBREAK retires (or after MAX_CYCLES).
-//
-// Log format (matches sw/golden_model.py):
-//   <pc_hex> R <rd_dec> <wdata_hex>          (reg writes, rd != 0)
-//   <pc_hex> M <addr_hex> <data_hex> <size>  (stores)
 // ============================================================
 `timescale 1ns/1ps
 
@@ -28,10 +20,11 @@ module tb_core;
   int     max_cycles;
   int     cycle_count = 0;
 
-  // statistics counters (declared before they are used)
-  int unsigned n_retired  = 0;
-  int unsigned n_branches = 0;
-  int unsigned n_miss     = 0;
+  // Statistics counters
+  int unsigned n_retired    = 0;
+  int unsigned n_branches   = 0;
+  int unsigned n_miss       = 0;
+  int unsigned n_mem_stalls = 0;
 
   initial begin
     if (!$value$plusargs("PROGRAM=%s", program_hex))
@@ -69,14 +62,25 @@ module tb_core;
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       // Held in reset: no trace logging
-    end else if (dut.memwb_valid_q) begin
+    end else if (dut.memwb_valid_q && !dut.mem_stall) begin
       if (dut.memwb_ctrl_q.is_ebreak) begin
+        int unsigned c_hits, c_misses, t_hits, t_misses;
+        real c_rate, t_rate, cpi_val;
+        c_hits   = dut.mem_stage_inst.dcache_inst.hit_count;
+        c_misses = dut.mem_stage_inst.dcache_inst.miss_count;
+        t_hits   = dut.mem_stage_inst.tlb_hit_count;
+        t_misses = dut.mem_stage_inst.tlb_miss_count;
+        c_rate   = ((c_hits + c_misses) > 0) ? (100.0 * real'(c_hits) / real'(c_hits + c_misses)) : 0.0;
+        t_rate   = ((t_hits + t_misses) > 0) ? (100.0 * real'(t_hits) / real'(t_hits + t_misses)) : 0.0;
+        cpi_val  = (n_retired > 0) ? (real'(cycle_count) / real'(n_retired)) : 0.0;
+
         $fclose(trace_fd);
         $display("tb_core: EBREAK retired at PC=0x%08h after %0d cycles (%s)",
                  retire_pc, cycle_count, program_hex);
         $display("STATS cycles=%0d retired=%0d branches=%0d mispredicts=%0d CPI=%f",
-                 cycle_count, n_retired, n_branches, n_miss,
-                 real'(cycle_count) / real'(n_retired));
+                 cycle_count, n_retired, n_branches, n_miss, cpi_val);
+        $display("PHASE3 dcache_hits=%0d dcache_misses=%0d (%.1f%%) tlb_hits=%0d tlb_misses=%0d (%.1f%%) mem_stalls=%0d",
+                 c_hits, c_misses, c_rate, t_hits, t_misses, t_rate, n_mem_stalls);
         $finish;
       end else if (dut.memwb_ctrl_q.reg_write && (dut.memwb_rd_addr_q != 5'd0)) begin
         $fdisplay(trace_fd, "%08h R %0d %08h",
@@ -89,13 +93,14 @@ module tb_core;
     end
   end
 
-  // count retired instructions, branches, and mispredictions
+  // Count retired instructions, branches, mispredictions, and memory stall cycles
   always_ff @(posedge clk or negedge rst_n) begin
     if (rst_n) begin
-      if (dut.memwb_valid_q) n_retired <= n_retired + 1;
-      if (dut.idex_valid_q && dut.idex_ctrl_q.is_branch && !dut.mem_trap) begin
+      if (dut.mem_stall) n_mem_stalls <= n_mem_stalls + 1;
+      if (dut.memwb_valid_q && !dut.mem_stall) n_retired <= n_retired + 1;
+      if (dut.idex_valid_q && dut.idex_ctrl_q.is_branch && !dut.mem_trap && !dut.mem_stall) begin
         n_branches <= n_branches + 1;
-        if (dut.jump_taken_ex) n_miss <= n_miss + 1;  // for a branch this means "guessed wrong"
+        if (dut.jump_taken_ex) n_miss <= n_miss + 1;
       end
     end
   end

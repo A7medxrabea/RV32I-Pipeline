@@ -43,6 +43,11 @@ ifeq ($(PRED),static)
 VFLAGS += -DSTATIC_PRED
 endif
 
+ASSOC ?= 1
+ifeq ($(ASSOC),2)
+VFLAGS += -DCACHE_2WAY
+endif
+
 all: test
 
 build: $(SIM_BIN)
@@ -58,3 +63,4 @@ assemble:
 
 clean:
 	rm -rf $(BUILD_DIR) *.vcd retire_log.txt golden_log.txt
+    
