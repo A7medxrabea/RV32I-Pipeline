@@ -328,5 +328,122 @@ module core_top import rv32i_pkg::*; (
       .stall_id       (stall_id),
       .bubble_ex      (bubble_ex)
   );
+  
+ // ================= Bonus: Pipeline Invariant Assertions =================
+`ifndef SYNTHESIS
+  logic        assert_prev_retire_valid_q;
+  logic [31:0] assert_prev_retire_pc_q;
+  logic        assert_seen_ctrl_or_trap_q;
+  logic        assert_prev_mem_trap_q;
+  logic        assert_prev_redirect_ex_q;
+  logic        assert_prev_bubble_ex_q;
+  logic        assert_prev_mem_stall_q;
+  logic [31:0] assert_prev_if_pc_q;
+  logic        assert_prev_exmem_valid_q;
+  logic        assert_prev_memwb_valid_q;
+  logic [31:0] assert_retire_pc;
+
+  assign assert_retire_pc = memwb_pc4_q - 32'd4;
+
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      assert_prev_retire_valid_q <= 1'b0;
+      assert_prev_retire_pc_q    <= 32'd0;
+      assert_seen_ctrl_or_trap_q <= 1'b1;
+      assert_prev_mem_trap_q     <= 1'b0;
+      assert_prev_redirect_ex_q  <= 1'b0;
+      assert_prev_bubble_ex_q    <= 1'b0;
+      assert_prev_mem_stall_q    <= 1'b0;
+      assert_prev_if_pc_q        <= 32'd0;
+      assert_prev_exmem_valid_q  <= 1'b0;
+      assert_prev_memwb_valid_q  <= 1'b0;
+    end else begin
+      // 1. No double-retirement & no writeback during MEM stall
+      if (mem_stall) begin
+        a_no_retire_on_mem_stall: assert (!wb_rd_we)
+          else $error("ASSERTION FAILED [a_no_retire_on_mem_stall]: wb_rd_we high during mem_stall");
+      end
+
+      if (memwb_valid_q && !mem_stall) begin
+        if (assert_prev_retire_valid_q && !assert_seen_ctrl_or_trap_q) begin
+          a_no_double_retire: assert (assert_retire_pc != assert_prev_retire_pc_q)
+            else $error("ASSERTION FAILED [a_no_double_retire]: PC 0x%08h retired twice consecutively",
+                        assert_retire_pc);
+        end
+        assert_prev_retire_valid_q <= 1'b1;
+        assert_prev_retire_pc_q    <= assert_retire_pc;
+        assert_seen_ctrl_or_trap_q <= memwb_ctrl_q.is_branch || memwb_ctrl_q.is_jump || mem_trap;
+      end else if (mem_trap) begin
+        assert_seen_ctrl_or_trap_q <= 1'b1;
+      end
+
+      // 2. No forwarding from invalid/squashed slots or x0
+      if (fwd_a_sel == 2'b01) begin
+        a_no_fwd_a_invalid_exmem: assert (exmem_valid_q && exmem_ctrl_q.reg_write &&
+                                          !mem_trap && (exmem_rd_addr_q != 5'd0))
+          else $error("ASSERTION FAILED [a_no_fwd_a_invalid_exmem]: invalid/squashed/x0 EX/MEM fwd on rs1");
+      end
+      if (fwd_b_sel == 2'b01) begin
+        a_no_fwd_b_invalid_exmem: assert (exmem_valid_q && exmem_ctrl_q.reg_write &&
+                                          !mem_trap && (exmem_rd_addr_q != 5'd0))
+          else $error("ASSERTION FAILED [a_no_fwd_b_invalid_exmem]: invalid/squashed/x0 EX/MEM fwd on rs2");
+      end
+      if (fwd_a_sel == 2'b10) begin
+        a_no_fwd_a_invalid_memwb: assert (memwb_valid_q && memwb_ctrl_q.reg_write &&
+                                          (memwb_rd_addr_q != 5'd0))
+          else $error("ASSERTION FAILED [a_no_fwd_a_invalid_memwb]: invalid/x0 MEM/WB fwd on rs1");
+      end
+      if (fwd_b_sel == 2'b10) begin
+        a_no_fwd_b_invalid_memwb: assert (memwb_valid_q && memwb_ctrl_q.reg_write &&
+                                          (memwb_rd_addr_q != 5'd0))
+          else $error("ASSERTION FAILED [a_no_fwd_b_invalid_memwb]: invalid/x0 MEM/WB fwd on rs2");
+      end
+
+      // 3. Bounded exception redirect (same-cycle request + 1-cycle PC/flush guarantee)
+      if (mem_trap) begin
+        a_trap_requests_redirect: assert (redirect_en && (redirect_pc == TRAP_VECTOR))
+          else $error("ASSERTION FAILED [a_trap_requests_redirect]: mem_trap without redirect to TRAP_VECTOR");
+      end
+      if (assert_prev_mem_trap_q) begin
+        a_bounded_exc_redirect: assert ((if_pc == TRAP_VECTOR) &&
+                                        !ifid_valid_q && !idex_valid_q &&
+                                        !exmem_valid_q && !memwb_valid_q)
+          else $error("ASSERTION FAILED [a_bounded_exc_redirect]: PC=0x%08h valid={%b,%b,%b,%b} after trap",
+                      if_pc, ifid_valid_q, idex_valid_q, exmem_valid_q, memwb_valid_q);
+      end
+
+      // 4. Branch/jump redirect flushes IF/ID and ID/EX in 1 cycle
+      if (assert_prev_redirect_ex_q && !assert_prev_mem_trap_q) begin
+        a_redirect_flushes_front: assert (!ifid_valid_q && !idex_valid_q)
+          else $error("ASSERTION FAILED [a_redirect_flushes_front]: IF/ID=%b ID/EX=%b not flushed on redirect",
+                      ifid_valid_q, idex_valid_q);
+      end
+
+      // 5. Load-use hazard inserts a bubble into ID/EX
+      if (assert_prev_bubble_ex_q) begin
+        a_load_use_bubble: assert (!idex_valid_q)
+          else $error("ASSERTION FAILED [a_load_use_bubble]: ID/EX valid after load-use bubble");
+      end
+
+      // 6. MEM stall freezes IF PC, EX/MEM valid, and MEM/WB valid
+      if (assert_prev_mem_stall_q && !assert_prev_mem_trap_q) begin
+        a_mem_stall_freezes_pipe: assert ((if_pc == assert_prev_if_pc_q) &&
+                                          (exmem_valid_q == assert_prev_exmem_valid_q) &&
+                                          (memwb_valid_q == assert_prev_memwb_valid_q))
+          else $error("ASSERTION FAILED [a_mem_stall_freezes_pipe]: pipeline state changed during mem_stall");
+      end
+
+      // Update assertion history registers
+      assert_prev_mem_trap_q    <= mem_trap;
+      assert_prev_redirect_ex_q <= redirect_ex;
+      assert_prev_bubble_ex_q   <= bubble_ex && !mem_stall && !mem_trap && !redirect_en;
+      assert_prev_mem_stall_q   <= mem_stall;
+      assert_prev_if_pc_q       <= if_pc;
+      assert_prev_exmem_valid_q <= exmem_valid_q;
+      assert_prev_memwb_valid_q <= memwb_valid_q;
+    end
+  end
+`endif
 
 endmodule : core_top
+
