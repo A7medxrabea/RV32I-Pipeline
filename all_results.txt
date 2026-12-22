@@ -1,0 +1,156 @@
+== tb/programs/all_phases.s
+COVERAGE hazards={fwd_a_exmem:9 fwd_a_memwb:65 fwd_b_exmem:3 fwd_b_memwb:5 prio_a:1 prio_b:1 load_use:1}
+COVERAGE branches={taken:3 not_taken:1 correct:2 miss:2 jump:3}
+COVERAGE exceptions={ecall:1 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:1}
+COVERAGE mem_hier={dc_hit:4 dc_miss:4 dc_wb:24 dc_refill:32 tlb_hit:5 tlb_miss:3 tlb_refill:3 stall:75}
+PASS: tb/programs/all_phases.hex matches golden_model.py (35 retirements).
+== tb/programs/cpi_loop.s
+COVERAGE hazards={fwd_a_exmem:50 fwd_a_memwb:49 fwd_b_exmem:0 fwd_b_memwb:50 prio_a:0 prio_b:0 load_use:0}
+COVERAGE branches={taken:49 not_taken:1 correct:48 miss:2 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:0 dc_miss:0 dc_wb:0 dc_refill:0 tlb_hit:0 tlb_miss:0 tlb_refill:0 stall:0}
+PASS: tb/programs/cpi_loop.hex matches golden_model.py (52 retirements).
+== tb/programs/phase0_basic.s
+COVERAGE hazards={fwd_a_exmem:0 fwd_a_memwb:0 fwd_b_exmem:0 fwd_b_memwb:0 prio_a:0 prio_b:0 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:1 dc_miss:1 dc_wb:0 dc_refill:8 tlb_hit:1 tlb_miss:1 tlb_refill:1 stall:14}
+PASS: tb/programs/phase0_basic.hex matches golden_model.py (6 retirements).
+== tb/programs/phase1_fwd_priority.s
+COVERAGE hazards={fwd_a_exmem:1 fwd_a_memwb:1 fwd_b_exmem:1 fwd_b_memwb:0 prio_a:1 prio_b:0 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:0 dc_miss:0 dc_wb:0 dc_refill:0 tlb_hit:0 tlb_miss:0 tlb_refill:0 stall:0}
+PASS: tb/programs/phase1_fwd_priority.hex matches golden_model.py (4 retirements).
+== tb/programs/phase1_jal_fwd.s
+COVERAGE hazards={fwd_a_exmem:1 fwd_a_memwb:0 fwd_b_exmem:0 fwd_b_memwb:0 prio_a:0 prio_b:0 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:2}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:0 dc_miss:0 dc_wb:0 dc_refill:0 tlb_hit:0 tlb_miss:0 tlb_refill:0 stall:0}
+PASS: tb/programs/phase1_jal_fwd.hex matches golden_model.py (5 retirements).
+== tb/programs/phase1_load_use.s
+COVERAGE hazards={fwd_a_exmem:0 fwd_a_memwb:1 fwd_b_exmem:1 fwd_b_memwb:17 prio_a:0 prio_b:0 load_use:2}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:3 dc_miss:1 dc_wb:0 dc_refill:8 tlb_hit:3 tlb_miss:1 tlb_refill:1 stall:14}
+PASS: tb/programs/phase1_load_use.hex matches golden_model.py (8 retirements).
+== tb/programs/phase1_store_fwd.s
+COVERAGE hazards={fwd_a_exmem:0 fwd_a_memwb:2 fwd_b_exmem:1 fwd_b_memwb:0 prio_a:0 prio_b:0 load_use:1}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:1 dc_miss:1 dc_wb:0 dc_refill:8 tlb_hit:1 tlb_miss:1 tlb_refill:1 stall:14}
+PASS: tb/programs/phase1_store_fwd.hex matches golden_model.py (5 retirements).
+== tb/programs/phase1_x0_hazard.s
+COVERAGE hazards={fwd_a_exmem:1 fwd_a_memwb:0 fwd_b_exmem:1 fwd_b_memwb:1 prio_a:0 prio_b:0 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:0 dc_miss:0 dc_wb:0 dc_refill:0 tlb_hit:0 tlb_miss:0 tlb_refill:0 stall:0}
+PASS: tb/programs/phase1_x0_hazard.hex matches golden_model.py (2 retirements).
+== tb/programs/phase3_cache_locality.s
+COVERAGE hazards={fwd_a_exmem:0 fwd_a_memwb:0 fwd_b_exmem:3 fwd_b_memwb:20 prio_a:0 prio_b:1 load_use:1}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:12 dc_miss:4 dc_wb:24 dc_refill:32 tlb_hit:15 tlb_miss:1 tlb_refill:1 stall:65}
+PASS: tb/programs/phase3_cache_locality.hex matches golden_model.py (28 retirements).
+== tb/programs/phase3_conflict.s
+COVERAGE hazards={fwd_a_exmem:10 fwd_a_memwb:20 fwd_b_exmem:20 fwd_b_memwb:0 prio_a:0 prio_b:0 load_use:20}
+COVERAGE branches={taken:9 not_taken:1 correct:8 miss:2 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:20 dc_miss:22 dc_wb:160 dc_refill:176 tlb_hit:41 tlb_miss:1 tlb_refill:1 stall:363}
+PASS: tb/programs/phase3_conflict.hex matches golden_model.py (76 retirements).
+== tb/programs/phase3_tlb_alias.s
+COVERAGE hazards={fwd_a_exmem:4 fwd_a_memwb:0 fwd_b_exmem:5 fwd_b_memwb:0 prio_a:2 prio_b:2 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:1 dc_miss:1 dc_wb:0 dc_refill:8 tlb_hit:0 tlb_miss:2 tlb_refill:2 stall:19}
+Binary file (standard input) matches
+== tb/programs/phase3_tlb_pagefault.s
+COVERAGE hazards={fwd_a_exmem:8 fwd_a_memwb:0 fwd_b_exmem:5 fwd_b_memwb:6 prio_a:5 prio_b:3 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:1 tlb_perm:0 trap:1}
+COVERAGE mem_hier={dc_hit:0 dc_miss:0 dc_wb:0 dc_refill:0 tlb_hit:0 tlb_miss:1 tlb_refill:0 stall:4}
+Binary file (standard input) matches
+== tb/programs/phase3_tlb_pages.s
+COVERAGE hazards={fwd_a_exmem:4 fwd_a_memwb:0 fwd_b_exmem:3 fwd_b_memwb:1 prio_a:2 prio_b:2 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:0 dc_miss:12 dc_wb:32 dc_refill:96 tlb_hit:8 tlb_miss:4 tlb_refill:4 stall:160}
+PASS: tb/programs/phase3_tlb_pages.hex matches golden_model.py (21 retirements).
+== tb/programs/phase3_tlb_perm_fault.s
+COVERAGE hazards={fwd_a_exmem:6 fwd_a_memwb:0 fwd_b_exmem:7 fwd_b_memwb:1 prio_a:3 prio_b:3 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:1 trap:1}
+COVERAGE mem_hier={dc_hit:1 dc_miss:1 dc_wb:0 dc_refill:8 tlb_hit:1 tlb_miss:2 tlb_refill:2 stall:19}
+Binary file (standard input) matches
+== tb/programs/sample_branch.s
+COVERAGE hazards={fwd_a_exmem:6 fwd_a_memwb:0 fwd_b_exmem:0 fwd_b_memwb:3 prio_a:0 prio_b:0 load_use:0}
+COVERAGE branches={taken:4 not_taken:1 correct:3 miss:2 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:0 dc_miss:1 dc_wb:0 dc_refill:8 tlb_hit:0 tlb_miss:1 tlb_refill:1 stall:14}
+PASS: tb/programs/sample_branch.hex matches golden_model.py (14 retirements).
+== tb/programs/sample_hazards.s
+COVERAGE hazards={fwd_a_exmem:1 fwd_a_memwb:2 fwd_b_exmem:2 fwd_b_memwb:1 prio_a:0 prio_b:0 load_use:1}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:1 dc_miss:1 dc_wb:0 dc_refill:8 tlb_hit:1 tlb_miss:1 tlb_refill:1 stall:14}
+PASS: tb/programs/sample_hazards.hex matches golden_model.py (7 retirements).
+== tb/programs/test1_exmem_fwd.s
+COVERAGE hazards={fwd_a_exmem:1 fwd_a_memwb:1 fwd_b_exmem:3 fwd_b_memwb:1 prio_a:0 prio_b:0 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:0 dc_miss:1 dc_wb:0 dc_refill:8 tlb_hit:0 tlb_miss:1 tlb_refill:1 stall:14}
+PASS: tb/programs/test1_exmem_fwd.hex matches golden_model.py (6 retirements).
+== tb/programs/test2_memwb_fwd.s
+COVERAGE hazards={fwd_a_exmem:1 fwd_a_memwb:1 fwd_b_exmem:2 fwd_b_memwb:1 prio_a:0 prio_b:0 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:0 dc_miss:0 dc_wb:0 dc_refill:0 tlb_hit:0 tlb_miss:0 tlb_refill:0 stall:0}
+PASS: tb/programs/test2_memwb_fwd.hex matches golden_model.py (5 retirements).
+== tb/programs/test3_fwd_priority.s
+COVERAGE hazards={fwd_a_exmem:1 fwd_a_memwb:0 fwd_b_exmem:1 fwd_b_memwb:0 prio_a:1 prio_b:1 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:0 dc_miss:0 dc_wb:0 dc_refill:0 tlb_hit:0 tlb_miss:0 tlb_refill:0 stall:0}
+PASS: tb/programs/test3_fwd_priority.hex matches golden_model.py (6 retirements).
+== tb/programs/test4_x0_protect.s
+COVERAGE hazards={fwd_a_exmem:0 fwd_a_memwb:0 fwd_b_exmem:0 fwd_b_memwb:0 prio_a:0 prio_b:0 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:1 dc_miss:1 dc_wb:0 dc_refill:8 tlb_hit:1 tlb_miss:1 tlb_refill:1 stall:14}
+PASS: tb/programs/test4_x0_protect.hex matches golden_model.py (6 retirements).
+== tb/programs/test5_load_use.s
+COVERAGE hazards={fwd_a_exmem:0 fwd_a_memwb:1 fwd_b_exmem:1 fwd_b_memwb:18 prio_a:0 prio_b:0 load_use:3}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:6 dc_miss:1 dc_wb:0 dc_refill:8 tlb_hit:6 tlb_miss:1 tlb_refill:1 stall:14}
+PASS: tb/programs/test5_load_use.hex matches golden_model.py (11 retirements).
+== tb/programs/trap_ecall.s
+COVERAGE hazards={fwd_a_exmem:0 fwd_a_memwb:0 fwd_b_exmem:0 fwd_b_memwb:0 prio_a:0 prio_b:0 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:1 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:1}
+COVERAGE mem_hier={dc_hit:0 dc_miss:0 dc_wb:0 dc_refill:0 tlb_hit:0 tlb_miss:0 tlb_refill:0 stall:0}
+PASS: tb/programs/trap_ecall.hex matches golden_model.py (3 retirements).
+== tb/programs/trap_illegal.s
+COVERAGE hazards={fwd_a_exmem:0 fwd_a_memwb:0 fwd_b_exmem:0 fwd_b_memwb:0 prio_a:0 prio_b:0 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:1 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:1}
+COVERAGE mem_hier={dc_hit:0 dc_miss:0 dc_wb:0 dc_refill:0 tlb_hit:0 tlb_miss:0 tlb_refill:0 stall:0}
+PASS: tb/programs/trap_illegal.hex matches golden_model.py (2 retirements).
+== tb/programs/trap_misaligned_load.s
+COVERAGE hazards={fwd_a_exmem:0 fwd_a_memwb:0 fwd_b_exmem:0 fwd_b_memwb:0 prio_a:0 prio_b:0 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:1 mis_st:0 tlb_pf:0 tlb_perm:0 trap:1}
+COVERAGE mem_hier={dc_hit:0 dc_miss:0 dc_wb:0 dc_refill:0 tlb_hit:0 tlb_miss:0 tlb_refill:0 stall:0}
+PASS: tb/programs/trap_misaligned_load.hex matches golden_model.py (2 retirements).
+== tb/programs/trap_misaligned_store.s
+COVERAGE hazards={fwd_a_exmem:0 fwd_a_memwb:0 fwd_b_exmem:0 fwd_b_memwb:0 prio_a:0 prio_b:0 load_use:0}
+COVERAGE branches={taken:0 not_taken:0 correct:0 miss:0 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:1 tlb_pf:0 tlb_perm:0 trap:1}
+COVERAGE mem_hier={dc_hit:0 dc_miss:1 dc_wb:0 dc_refill:8 tlb_hit:0 tlb_miss:1 tlb_refill:1 stall:14}
+PASS: tb/programs/trap_misaligned_store.hex matches golden_model.py (3 retirements).
+== tb/programs/trap_wrong_path.s
+COVERAGE hazards={fwd_a_exmem:0 fwd_a_memwb:0 fwd_b_exmem:1 fwd_b_memwb:0 prio_a:0 prio_b:0 load_use:0}
+COVERAGE branches={taken:1 not_taken:0 correct:0 miss:1 jump:0}
+COVERAGE exceptions={ecall:0 illegal:0 mis_ld:0 mis_st:0 tlb_pf:0 tlb_perm:0 trap:0}
+COVERAGE mem_hier={dc_hit:0 dc_miss:0 dc_wb:0 dc_refill:0 tlb_hit:0 tlb_miss:0 tlb_refill:0 stall:0}
+PASS: tb/programs/trap_wrong_path.hex matches golden_model.py (3 retirements).

@@ -1,3 +1,4 @@
+TRAP_VECTOR ?= 0x100
 # ============================================================
 # Makefile — RV32I Pipelined Core (Verilator 5+)
 # ============================================================
@@ -43,6 +44,11 @@ ifeq ($(PRED),static)
 VFLAGS += -DSTATIC_PRED
 endif
 
+ASSOC ?= 1
+ifeq ($(ASSOC),2)
+VFLAGS += -DCACHE_2WAY
+endif
+
 all: test
 
 build: $(SIM_BIN)
@@ -51,10 +57,11 @@ $(SIM_BIN): $(RTL_SRCS) $(TB_SRCS)
 	$(VERILATOR) $(VFLAGS) $(RTL_SRCS) $(TB_SRCS)
 
 test: build
-	$(PYTHON) sw/run_test.py $(PROGRAM) --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
+	$(PYTHON) sw/run_test.py $(PROGRAM) --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES) $(if $(TRAP_VECTOR),--trap-vector $(TRAP_VECTOR),)
 
 assemble:
 	$(PYTHON) sw/asm.py $(PROGRAM)
 
 clean:
 	rm -rf $(BUILD_DIR) *.vcd retire_log.txt golden_log.txt
+    
