@@ -1,0 +1,50 @@
+== tb/programs/cpi_loop.s
+PASS: tb/programs/cpi_loop.hex matches golden_model.py (52 retirements).
+== tb/programs/phase0_basic.s
+PASS: tb/programs/phase0_basic.hex matches golden_model.py (6 retirements).
+== tb/programs/phase1_fwd_priority.s
+PASS: tb/programs/phase1_fwd_priority.hex matches golden_model.py (4 retirements).
+== tb/programs/phase1_jal_fwd.s
+PASS: tb/programs/phase1_jal_fwd.hex matches golden_model.py (5 retirements).
+== tb/programs/phase1_load_use.s
+PASS: tb/programs/phase1_load_use.hex matches golden_model.py (8 retirements).
+== tb/programs/phase1_store_fwd.s
+PASS: tb/programs/phase1_store_fwd.hex matches golden_model.py (5 retirements).
+== tb/programs/phase1_x0_hazard.s
+PASS: tb/programs/phase1_x0_hazard.hex matches golden_model.py (2 retirements).
+== tb/programs/phase3_cache_locality.s
+PASS: tb/programs/phase3_cache_locality.hex matches golden_model.py (28 retirements).
+== tb/programs/phase3_conflict.s
+PASS: tb/programs/phase3_conflict.hex matches golden_model.py (76 retirements).
+== tb/programs/phase3_tlb_alias.s
+Binary file (standard input) matches
+== tb/programs/phase3_tlb_pagefault.s
+Binary file (standard input) matches
+== tb/programs/phase3_tlb_pages.s
+PASS: tb/programs/phase3_tlb_pages.hex matches golden_model.py (21 retirements).
+== tb/programs/phase3_tlb_perm_fault.s
+Binary file (standard input) matches
+== tb/programs/sample_branch.s
+PASS: tb/programs/sample_branch.hex matches golden_model.py (14 retirements).
+== tb/programs/sample_hazards.s
+PASS: tb/programs/sample_hazards.hex matches golden_model.py (7 retirements).
+== tb/programs/test1_exmem_fwd.s
+PASS: tb/programs/test1_exmem_fwd.hex matches golden_model.py (6 retirements).
+== tb/programs/test2_memwb_fwd.s
+PASS: tb/programs/test2_memwb_fwd.hex matches golden_model.py (5 retirements).
+== tb/programs/test3_fwd_priority.s
+PASS: tb/programs/test3_fwd_priority.hex matches golden_model.py (6 retirements).
+== tb/programs/test4_x0_protect.s
+PASS: tb/programs/test4_x0_protect.hex matches golden_model.py (6 retirements).
+== tb/programs/test5_load_use.s
+PASS: tb/programs/test5_load_use.hex matches golden_model.py (11 retirements).
+== tb/programs/trap_ecall.s
+Binary file (standard input) matches
+== tb/programs/trap_illegal.s
+Binary file (standard input) matches
+== tb/programs/trap_misaligned_load.s
+Binary file (standard input) matches
+== tb/programs/trap_misaligned_store.s
+Binary file (standard input) matches
+== tb/programs/trap_wrong_path.s
+PASS: tb/programs/trap_wrong_path.hex matches golden_model.py (3 retirements).

@@ -1,3 +1,4 @@
+TRAP_VECTOR ?= 0x100
 # ============================================================
 # Makefile — RV32I Pipelined Core (Verilator 5+)
 # ============================================================
@@ -56,7 +57,7 @@ $(SIM_BIN): $(RTL_SRCS) $(TB_SRCS)
 	$(VERILATOR) $(VFLAGS) $(RTL_SRCS) $(TB_SRCS)
 
 test: build
-	$(PYTHON) sw/run_test.py $(PROGRAM) --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES)
+	$(PYTHON) sw/run_test.py $(PROGRAM) --sim $(SIM_BIN) --max-cycles $(MAX_CYCLES) $(if $(TRAP_VECTOR),--trap-vector $(TRAP_VECTOR),)
 
 assemble:
 	$(PYTHON) sw/asm.py $(PROGRAM)
